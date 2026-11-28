@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CircleAlert, ShieldCheck } from 'lucide-react'
 import Logo, { PoweredBy } from './Logo'
 import { assetUrl, branding } from '../lib/theme'
 import { LANDING } from '../lib/landingPhotos'
+import { BRAND } from '../brand'
 
 /** The church's dark colour (Settings > Branding) at a strength, for veils over photographs. */
 export const shade = (percent: number) => `color-mix(in srgb, var(--color-sidebar) ${percent}%, transparent)`
@@ -133,31 +134,40 @@ export function SignupSteps({ current, title = 'Joining the church office', step
 }
 
 /**
- * Member pages (My giving sign-in, joining the church): phone-first. A photo header with the
- * church's name and a sheet over it; on wider screens the same, as a centred card.
+ * Member pages (My giving sign-in, joining the church, prayer requests, check-in): phone-first.
+ * Phones: a photo header with the church's name and a sheet over it. Tablets: the same, as a
+ * centred card. Desktops: a split screen, the church's photograph and a welcome on the left
+ * (staying put as the form scrolls) and the form on the right.
  */
 export function MemberAuthLayout({ photo, compact = false, back, children }: { photo: string; compact?: boolean; back?: string | (() => void); children: ReactNode }) {
   const backClass = 'flex h-11 w-11 flex-none items-center justify-center rounded-full border border-white/30 bg-white/15 hover:bg-white/25'
   const arrow = <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+  const tagline = branding.raw?.tagline && branding.raw.tagline !== BRAND.tagline ? branding.raw.tagline : ''
   return (
-    <div className="min-h-screen bg-mk-ivory font-body text-base leading-relaxed text-mk-slate sm:flex sm:items-start sm:justify-center sm:bg-mk-mist sm:px-4 sm:py-10">
-      <div className="flex min-h-screen w-full flex-col sm:min-h-0 sm:max-w-[440px] sm:overflow-hidden sm:rounded-[28px] sm:shadow-[0_2px_4px_rgba(16,43,39,0.06),0_40px_80px_-40px_rgba(16,43,39,0.4)]">
-        <div className={`relative flex-none bg-sidebar text-white ${compact ? 'h-[170px]' : 'h-[300px]'}`}>
-          <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_28%]" />
-          <div className="absolute inset-0" style={{ background: compact
+    <div className="min-h-screen bg-mk-ivory font-body text-base leading-relaxed text-mk-slate sm:flex sm:items-start sm:justify-center sm:bg-mk-mist sm:px-4 sm:py-10 lg:items-stretch lg:bg-mk-ivory lg:p-0">
+      <div className="flex min-h-screen w-full flex-col sm:min-h-0 sm:max-w-[440px] sm:overflow-hidden sm:rounded-[28px] sm:shadow-[0_2px_4px_rgba(16,43,39,0.06),0_40px_80px_-40px_rgba(16,43,39,0.4)] lg:min-h-screen lg:max-w-none lg:flex-row lg:overflow-visible lg:rounded-none lg:shadow-none">
+        <div className={`relative flex-none bg-sidebar text-white ${compact ? 'h-[170px]' : 'h-[300px]'} lg:sticky lg:top-0 lg:h-screen lg:w-[46%] lg:max-w-[720px] overflow-hidden`}>
+          <img src={photo} alt="" className="mk-kenburns absolute inset-0 h-full w-full object-cover object-[50%_28%] lg:object-[50%_45%]" />
+          <div className="absolute inset-0 lg:hidden" style={{ background: compact
             ? `linear-gradient(180deg, ${shade(60)} 0%, ${shade(75)} 100%)`
             : `linear-gradient(180deg, ${shade(55)} 0%, ${shade(5)} 40%, ${shade(70)} 100%)` }} />
-          <div className={`relative flex h-full flex-col p-[22px] ${compact ? '' : 'justify-between pb-[52px]'}`}>
+          <div className="absolute inset-0 hidden lg:block" style={{ background: `linear-gradient(180deg, ${shade(55)} 0%, ${shade(10)} 35%, ${shade(92)} 100%)` }} />
+          <div className={`relative flex h-full flex-col p-[22px] ${compact ? '' : 'justify-between pb-[52px]'} lg:justify-between lg:px-12 lg:py-10`}>
             <div className="flex min-w-0 items-center gap-3">
               {typeof back === 'string' && <Link to={back} aria-label="Back" className={backClass}>{arrow}</Link>}
               {typeof back === 'function' && <button type="button" onClick={back} aria-label="Back" className={backClass}>{arrow}</button>}
               <ChurchName />
             </div>
-            {!compact && <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-white/85">Member portal</p>}
+            {/* "Member portal" on phones; on desktops a welcome over the photograph */}
+            <div className={`${compact ? 'hidden lg:flex' : 'flex'} mk-rise max-w-[520px] flex-col gap-4`} style={{ '--delay': '200ms' } as CSSProperties}>
+              <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-white/85">Member portal</p>
+              <p className="hidden font-display text-[clamp(40px,3.6vw,56px)] font-semibold leading-[1.05] tracking-[-0.02em] lg:block">{branding.name}</p>
+              <p className="hidden text-[17px] text-white/90 lg:block">{tagline || 'Give, join the church and keep every receipt and statement in one place, signed in with just your phone.'}</p>
+            </div>
           </div>
         </div>
-        <main className="relative -mt-7 flex flex-1 flex-col gap-6 rounded-t-[28px] bg-mk-ivory px-[22px] pb-6 pt-[30px] sm:rounded-b-[28px]">
-          {children}
+        <main className="relative -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-mk-ivory px-[22px] pb-6 pt-[30px] sm:rounded-b-[28px] lg:mt-0 lg:justify-center lg:rounded-none lg:px-12 lg:py-16">
+          <div className="flex w-full flex-col gap-6 lg:mx-auto lg:max-w-[480px]">{children}</div>
         </main>
       </div>
     </div>

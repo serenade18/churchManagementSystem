@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type InputHTMLAttributes } from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent, type InputHTMLAttributes } from 'react'
 import { Link } from 'react-router-dom'
 import { type LucideIcon, Check, ChevronDown, Clock, FileText, MessageSquareMore } from 'lucide-react'
 import { AuthAlert, AuthField, CodeInput, MemberAuthLayout, MemberFooter, ResendCode, authInput, authLabel, authPrimary, churchPhoto, maskPhone, shade, useCountdown } from '../../components/AuthShell'
@@ -66,22 +66,24 @@ export default function Register() {
   if (done) {
     const services = (branding.raw?.service_times || '').split('\n').map((line) => line.trim()).filter(Boolean)
     return (
-      <div className="min-h-screen bg-mk-ivory font-body leading-relaxed sm:flex sm:items-start sm:justify-center sm:bg-mk-mist sm:px-4 sm:py-10">
-        <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-sidebar text-white sm:min-h-[760px] sm:max-w-[440px] sm:rounded-[28px]">
-          <img src={churchPhoto(LANDING.heroCongregation)} alt="" className="absolute inset-0 h-full w-full object-cover object-[40%_50%]" />
+      <div className="min-h-screen bg-mk-ivory font-body leading-relaxed sm:flex sm:items-start sm:justify-center sm:bg-mk-mist sm:px-4 sm:py-10 lg:p-0">
+        <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-sidebar text-white sm:min-h-[760px] sm:max-w-[440px] sm:rounded-[28px] lg:min-h-screen lg:max-w-none lg:rounded-none">
+          <img src={churchPhoto(LANDING.heroCongregation)} alt="" className="mk-kenburns absolute inset-0 h-full w-full object-cover object-[40%_50%]" />
           <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, ${shade(55)} 0%, ${shade(35)} 30%, ${shade(94)} 75%)` }} />
-          <div className="relative flex flex-1 flex-col gap-6 px-[22px] pb-7 pt-[22px]">
-            <Link to="/" className="font-display font-semibold">{branding.name}</Link>
-            <div className="mt-auto flex flex-col gap-[18px]" role="status">
+          <div className="relative mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-6 px-[22px] pb-7 pt-[22px] lg:px-12 lg:pb-16 lg:pt-10">
+            <Link to="/" className="font-display font-semibold lg:text-lg">{branding.name}</Link>
+            <div className="mt-auto flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+            <div className="mk-rise flex flex-col gap-[18px] lg:max-w-[620px]" role="status">
               <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full bg-white text-brand-700"><Check className="h-7 w-7" strokeWidth={2.5} aria-hidden="true" /></span>
-              <h1 className="font-display text-[36px] font-semibold leading-[1.08] tracking-[-0.015em]">Thank you, {done.name}!</h1>
+              <h1 className="font-display text-[36px] font-semibold leading-[1.08] tracking-[-0.015em] lg:text-[56px]">Thank you, {done.name}!</h1>
               <p className="text-[17px] text-white/90">{done.detail}</p>
             </div>
-            <div className="flex flex-col gap-3.5 rounded-[22px] bg-mk-ivory p-5 text-mk-slate">
+            <div className="mk-rise flex flex-col gap-3.5 rounded-[22px] bg-mk-ivory p-5 text-mk-slate lg:w-[400px] lg:flex-none lg:p-7" style={{ '--delay': '200ms' } as CSSProperties}>
               <p className="text-sm font-semibold text-mk-forest">While you wait</p>
               <WaitLink to="/me" icon={FileText} title="See your giving" text="Sign in with this phone, any time" />
               {services.length > 0 && <WaitLink to="/" icon={Clock} title="Service times" text={services.slice(0, 2).join(' · ')} />}
               <button type="button" onClick={() => { setValues(EMPTY); editDetails(); setDone(null) }} className="min-h-11 self-start text-[15px] font-semibold text-brand-700 hover:underline">Register someone else</button>
+            </div>
             </div>
           </div>
         </div>

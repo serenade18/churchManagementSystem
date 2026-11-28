@@ -449,7 +449,7 @@ export function GiveLayout({ children, aside }: { children: ReactNode; aside?: R
         </div>
       </div>
 
-      <main className="relative -mt-7 flex flex-col gap-7 rounded-t-[28px] bg-mk-ivory px-[22px] pb-8 pt-[30px] lg:mx-auto lg:mt-0 lg:max-w-[1200px] lg:flex-row lg:items-start lg:gap-16 lg:rounded-none lg:px-8 lg:pb-20 lg:pt-12">
+      <main className="relative -mt-7 flex flex-col gap-7 rounded-t-[28px] bg-mk-ivory px-[22px] pb-8 pt-[30px] md:px-[max(2.5rem,calc((100%-640px)/2))] lg:mx-auto lg:mt-0 lg:max-w-[1200px] lg:flex-row lg:items-start lg:gap-16 lg:rounded-none lg:px-8 lg:pb-20 lg:pt-12">
         <div className="hidden min-w-0 flex-[1_1_420px] flex-col gap-6 lg:flex">
           <div className="relative flex min-h-[520px] overflow-hidden rounded-[28px] bg-sidebar text-white">
             <img src={photo} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_45%]" />
