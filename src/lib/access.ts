@@ -28,7 +28,7 @@ export function can(user: User | null, feature: Feature, write = false) {
 export const PAGE_FEATURES: [string, Feature][] = [
   ['/dashboard', 'dashboard'], ['/members', 'members'], ['/registrations', 'registrations'], ['/donations', 'giving'],
   ['/paybill', 'paybill'], ['/donation-types', 'donation_types'], ['/attendance', 'attendance'], ['/branches', 'branches'],
-  ['/projects', 'projects'], ['/sms', 'sms'], ['/payments', 'wallet'], ['/groups', 'groups'], ['/prayer-requests', 'prayer'],
+  ['/projects', 'projects'], ['/sms', 'sms'], ['/payments', 'wallet'], ['/groups', 'groups'], ['/prayer-requests', 'prayer'], ['/billing', 'billing'],
 ]
 
 /** Where a church admin lands: the first page their roles open, or the "no access yet" page. */
