@@ -183,7 +183,7 @@ export default function PlatformHome() {
 
           <div className="flex flex-wrap items-end justify-between gap-10">
             <div className="flex min-w-0 flex-[1_1_620px] flex-col gap-7">
-              <p style={delay(250)} className="mk-pop inline-flex items-center gap-2.5 self-start rounded-full border border-mk-ivory/30 bg-mk-midnight/35 py-1.5 pl-2 pr-4 text-sm font-medium">
+              <p style={delay(250)} className="mk-pop inline-flex items-center gap-2.5 self-start rounded-2xl border border-mk-ivory/30 bg-mk-midnight/35 py-1.5 pl-2 pr-4 text-[13px] font-medium sm:rounded-full sm:text-sm">
                 <img src={BRAND.logoMark} alt="" className="h-[22px] w-[22px]" /> Church Management. Giving. Community
               </p>
               <h1 style={delay(350)} className="font-display text-[clamp(42px,6vw,92px)] font-semibold leading-[1.02] tracking-[-0.025em]">
@@ -193,7 +193,7 @@ export default function PlatformHome() {
                 Everything your church needs to grow, connect and thrive, all in one simple platform. Effortlessly manage members, receive tithes and offerings, reconcile payments, track finances and stay connected with your church community.
               </p>
               <div style={delay(1120)} className="mk-rise flex flex-wrap items-center gap-3">
-                <Link to="/start" style={delay(1120)} className="mk-shine inline-flex min-h-14 items-center rounded-full bg-mk-mint px-7 text-[17px] font-semibold text-mk-forest transition hover:-translate-y-px hover:bg-white">Bring Your Church to mKanisa</Link>
+                <Link to="/start" style={delay(1120)} className="mk-shine inline-flex min-h-14 w-full items-center justify-center rounded-full bg-mk-mint px-7 text-center text-[17px] sm:w-auto font-semibold text-mk-forest transition hover:-translate-y-px hover:bg-white">Bring Your Church to mKanisa</Link>
                 <Link to="/start" aria-label="Get started" className="group hidden h-14 w-14 sm:inline-flex items-center justify-center rounded-full bg-mk-mint text-mk-forest transition hover:-translate-y-px hover:bg-white"><ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></Link>
                 <a href="#directory" className="inline-flex min-h-14 items-center px-5 font-semibold underline decoration-mk-ivory/45 underline-offset-[6px] hover:decoration-mk-mint">Find Your Church</a>
               </div>
@@ -241,7 +241,7 @@ export default function PlatformHome() {
 
       {/* One platform, two homes */}
       <section id="members" className="border-y border-mk-border bg-white">
-        <div className="page-width flex flex-col gap-14 py-24">
+        <div className="page-width flex flex-col gap-14 py-16 sm:py-24">
           <div data-reveal className="flex max-w-3xl flex-col gap-4">
             <Eyebrow>One platform, two homes</Eyebrow>
             <Heading>For the people who keep a church running, and the people who keep it alive.</Heading>
@@ -250,7 +250,7 @@ export default function PlatformHome() {
             <div data-reveal="left" className="flex min-w-0 flex-[1_1_420px] flex-col gap-5 rounded-[28px] border border-mk-border bg-mk-ivory p-3 pb-10">
               <img src={LANDING.treasurer} alt="A smiling man working on a laptop at a wooden desk" className="h-[300px] w-full rounded-[20px] object-cover object-[50%_40%]" />
               <div className="flex flex-col gap-5 px-7 pt-2">
-                <h3 className="font-display text-[28px] font-semibold text-mk-forest">For church leaders</h3>
+                <h3 className="font-display text-[26px] font-semibold leading-tight text-mk-forest sm:text-[28px]">For church leaders</h3>
                 <p>The church office, treasurer and pastors work from one place, each seeing what their role needs, for the whole church or their own branch.</p>
                 <Ticks items={[
                   'A member register with online registration and approval',
@@ -263,7 +263,7 @@ export default function PlatformHome() {
             <div data-reveal="right" style={delay(120)} className="flex min-w-0 flex-[1_1_420px] flex-col gap-5 rounded-[28px] bg-mk-forest p-3 pb-10 text-mk-mist">
               <img src={LANDING.memberGiving} alt="A smiling woman in a headscarf using her phone on a sofa" className="h-[300px] w-full rounded-[20px] object-cover object-[50%_30%]" />
               <div className="flex flex-col gap-5 px-7 pt-2">
-                <h3 className="font-display text-[28px] font-semibold text-mk-ivory">For every member</h3>
+                <h3 className="font-display text-[26px] font-semibold leading-tight text-mk-ivory sm:text-[28px]">For every member</h3>
                 <p className="text-[#C9D6D0]">One mKanisa account, signed in with your phone. No password to remember.</p>
                 <Ticks dark items={[
                   'Your giving across every church you belong to',
@@ -280,7 +280,7 @@ export default function PlatformHome() {
 
       {/* Features */}
       <section id="features">
-        <div className="page-width flex flex-col gap-14 py-28">
+        <div className="page-width flex flex-col gap-14 py-16 sm:py-28">
           <div data-reveal className="flex flex-wrap items-end justify-between gap-6">
             <div className="flex max-w-2xl flex-col gap-4">
               <Eyebrow>Everything in one place</Eyebrow>
@@ -302,12 +302,12 @@ export default function PlatformHome() {
 
       {/* How giving works */}
       <section id="how" className="bg-mk-forest text-mk-mist">
-        <div className="page-width flex flex-col gap-16 py-28">
+        <div className="page-width flex flex-col gap-16 py-16 sm:py-28">
           <div data-reveal className="flex max-w-2xl flex-col gap-4">
             <Eyebrow dark>How giving works</Eyebrow>
             <Heading dark>Every gift, accounted for. From the phone to the statement.</Heading>
           </div>
-          <ol className="flex flex-wrap gap-6">
+          <ol className="grid gap-x-6 gap-y-10 md:grid-cols-3">
             {STEPS.map(([title, text], i) => (
               <li key={title} data-reveal="blur" style={delay(i * 160)} className="flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 border-t border-mk-mint/25 pt-7">
                 <span className="font-display text-[40px] font-semibold leading-none text-mk-gold">{i + 1}</span>
@@ -321,7 +321,7 @@ export default function PlatformHome() {
 
       {/* Find your church: a lookup, not a list. Churches appear only once someone searches for theirs. */}
       <section id="directory" className="bg-mk-mist">
-        <div className="page-width flex flex-wrap items-center gap-x-16 gap-y-12 py-28">
+        <div className="page-width flex flex-wrap items-center gap-x-16 gap-y-12 py-16 sm:py-28">
           <div data-reveal="left" className="flex min-w-0 flex-[1_1_380px] flex-col gap-6">
             <Eyebrow>Find your church</Eyebrow>
             <Heading>Every church has its own home here.</Heading>
@@ -405,19 +405,19 @@ export default function PlatformHome() {
 
       {/* Pricing */}
       <section id="pricing">
-        <div className="page-width flex flex-col gap-12 py-28">
+        <div className="page-width flex flex-col gap-12 py-16 sm:py-28">
           <div data-reveal className="flex max-w-2xl flex-col gap-4">
             <Eyebrow>Pricing</Eyebrow>
             <Heading>Simple and transparent.</Heading>
           </div>
           <div className="flex flex-wrap items-stretch gap-6">
-            <div data-reveal="zoom" className="flex min-w-0 flex-[1.3_1_420px] flex-col gap-6 rounded-3xl border border-mk-border bg-white p-10 shadow-[0_2px_4px_rgba(16,43,39,0.04),0_24px_48px_-32px_rgba(16,43,39,0.3)]">
+            <div data-reveal="zoom" className="flex min-w-0 flex-[1.3_1_420px] flex-col gap-6 rounded-3xl border border-mk-border bg-white p-7 shadow-[0_2px_4px_rgba(16,43,39,0.04),0_24px_48px_-32px_rgba(16,43,39,0.3)] sm:p-10">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <h3 className="text-xl font-semibold text-mk-forest">mKanisa Standard</h3>
                 <span className="rounded-full bg-mk-amber px-3 py-1 text-[13px] font-semibold text-mk-forest">Every feature</span>
               </div>
               <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-display text-[56px] font-semibold leading-none text-mk-forest">KES 9,999</span>
+                <span className="font-display text-[clamp(40px,11vw,56px)] font-semibold leading-none whitespace-nowrap text-mk-forest">KES 9,999</span>
                 <span className="text-mk-muted">per church, per month.</span>
               </p>
               <ul className="flex flex-wrap gap-x-6 gap-y-3 text-[15px]">
@@ -427,10 +427,10 @@ export default function PlatformHome() {
               </ul>
               <p className="border-t border-mk-border pt-5 text-sm text-mk-muted">One-time approval and setup: KES 100,000.</p>
             </div>
-            <div data-reveal="zoom" style={delay(140)} className="flex min-w-0 flex-[1_1_320px] flex-col gap-5 rounded-3xl bg-mk-forest p-10 text-mk-mist">
+            <div data-reveal="zoom" style={delay(140)} className="flex min-w-0 flex-[1_1_320px] flex-col gap-5 rounded-3xl bg-mk-forest p-7 text-mk-mist sm:p-10">
               <h3 className="text-xl font-semibold text-mk-ivory">mKanisa Payments</h3>
               <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="font-display text-[56px] font-semibold leading-none text-mk-gold">1%</span>
+                <span className="font-display text-[clamp(40px,11vw,56px)] font-semibold leading-none text-mk-gold">1%</span>
                 <span className="text-[#C9D6D0]">of collections processed</span>
               </p>
               <p className="text-[#C9D6D0]">Optional. Receive tithes, offerings and project gifts straight through mKanisa, settled to your church's account. Payment network charges are agreed and shown up front.</p>
@@ -444,7 +444,7 @@ export default function PlatformHome() {
       <section className="relative overflow-hidden bg-mk-forest text-mk-mist">
         <img src={LANDING.community} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_45%]" />
         <div className="absolute inset-0" style={{ background: CLOSING_VEIL }} />
-        <div data-reveal="blur" className="page-width relative flex flex-col items-center gap-6 py-36 text-center">
+        <div data-reveal="blur" className="page-width relative flex flex-col items-center gap-6 py-24 text-center sm:py-36">
           <img src={BRAND.logoMark} alt="" className="h-14 w-14" />
           <h2 className="font-display text-[clamp(36px,4.4vw,56px)] font-semibold leading-[1.08] tracking-[-0.02em] text-mk-ivory">Bring your church home.</h2>
           <p className="max-w-xl text-lg">Tell us about your church. We'll set up its address, bring in your members and connect your Paybill.</p>

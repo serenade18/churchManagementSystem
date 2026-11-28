@@ -103,6 +103,11 @@ select.input:not([multiple]) {
 html:has(.mk-landing) {
   scroll-padding-top: 84px;
 }
+/* Nothing on the landing pages scrolls the page sideways (e.g. a card waiting to slide in from the side) */
+.mk-landing,
+.mk-church-home {
+  overflow-x: clip;
+}
 @media (prefers-reduced-motion: no-preference) {
   html:has(.mk-landing),
   html:has(.mk-church-home) {
@@ -185,6 +190,15 @@ html:has(.mk-landing) {
   [data-reveal='blur'] {
     transform: translateY(16px);
     filter: blur(12px);
+  }
+  @media (max-width: 639px) {
+    /* A shorter slide on phones */
+    [data-reveal='left'] {
+      transform: translateX(-24px);
+    }
+    [data-reveal='right'] {
+      transform: translateX(24px);
+    }
   }
   [data-reveal][data-shown] {
     opacity: 1;

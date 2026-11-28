@@ -41,7 +41,7 @@ function Heading({ children, light = false }: { children: ReactNode; light?: boo
 
 function ActionCard({ to, icon: Icon, title, text, at }: { to: string; icon: LucideIcon; title: string; text: string; at: number }) {
   return (
-    <Link to={to} style={delay(at)} className="mk-rise group flex min-w-0 flex-[1_1_240px] items-center gap-[18px] rounded-[22px] border border-mk-border bg-white px-7 py-6 shadow-[0_2px_4px_rgba(16,43,39,0.05),0_24px_48px_-28px_rgba(16,43,39,0.35)] transition hover:-translate-y-1 hover:border-brand-200">
+    <Link to={to} style={delay(at)} className="mk-rise group flex min-w-0 flex-[1_1_240px] items-center gap-4 rounded-[22px] border border-mk-border bg-white px-5 py-5 sm:gap-[18px] sm:px-7 sm:py-6 shadow-[0_2px_4px_rgba(16,43,39,0.05),0_24px_48px_-28px_rgba(16,43,39,0.35)] transition hover:-translate-y-1 hover:border-brand-200">
       <span className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-2xl bg-brand-50 text-brand-700"><Icon className="h-6 w-6" strokeWidth={1.9} aria-hidden="true" /></span>
       <span className="flex min-w-0 flex-col">
         <span className="font-display text-xl font-semibold text-mk-forest">{title}</span>
@@ -188,7 +188,7 @@ export default function ChurchHome() {
 
       {/* About */}
       <section id="about">
-        <div data-reveal="blur" className="page-width flex flex-col gap-5 py-28">
+        <div data-reveal="blur" className="page-width flex flex-col gap-5 py-16 sm:py-28">
           <Eyebrow>About us</Eyebrow>
           <Heading>{tagline || `About ${branding.name}`}</Heading>
           <p className="max-w-3xl whitespace-pre-line text-lg">{page.about || DEFAULT_ABOUT}</p>
@@ -197,7 +197,7 @@ export default function ChurchHome() {
 
       {/* Give */}
       <section id="give" className="bg-sidebar text-white">
-        <div className="page-width flex flex-wrap items-center gap-14 py-28">
+        <div className="page-width flex flex-wrap items-center gap-14 py-16 sm:py-28">
           <div data-reveal="left" className="flex min-w-0 flex-[1_1_440px] flex-col gap-5">
             <Eyebrow light>Give</Eyebrow>
             <Heading light>Give in seconds, from your phone.</Heading>
@@ -240,7 +240,7 @@ export default function ChurchHome() {
       {/* Projects */}
       {projects.length > 0 && (
         <section id="projects">
-          <div className="page-width flex flex-col gap-12 py-28">
+          <div className="page-width flex flex-col gap-12 py-16 sm:py-28">
             <div data-reveal className="flex flex-wrap items-end justify-between gap-5">
               <div className="flex max-w-2xl flex-col gap-4">
                 <Eyebrow>Projects</Eyebrow>
@@ -258,7 +258,7 @@ export default function ChurchHome() {
       {/* Visit us: when we meet, where, how to reach us */}
       {(services.length > 0 || hasContacts) && (
         <section id="visit" className="border-y border-mk-border bg-white">
-          <div className="page-width flex flex-wrap gap-14 py-28">
+          <div className="page-width flex flex-wrap gap-14 py-16 sm:py-28">
             <div data-reveal="left" className="flex min-w-0 flex-[1.2_1_460px] flex-col gap-6">
               <Eyebrow>Visit us</Eyebrow>
               <Heading>There's a seat for you.</Heading>
@@ -298,7 +298,7 @@ export default function ChurchHome() {
       <section className="relative overflow-hidden bg-sidebar text-white">
         <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_45%]" />
         <div className="absolute inset-0" style={{ background: JOIN_VEIL }} />
-        <div data-reveal="blur" className="page-width relative flex flex-col items-center gap-5 py-32 text-center">
+        <div data-reveal="blur" className="page-width relative flex flex-col items-center gap-5 py-24 text-center sm:py-32">
           <h2 className="font-display text-[clamp(36px,4.4vw,56px)] font-semibold leading-[1.08] tracking-[-0.02em]">New here? You're welcome.</h2>
           <p className="max-w-xl text-lg text-white/90">Register as a member in two minutes. Already a member? Sign in with your phone to see your giving, receipts and statements.</p>
           <div className="mt-1.5 flex flex-wrap justify-center gap-3">
