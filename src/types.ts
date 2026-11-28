@@ -24,7 +24,7 @@ export type Tone = 'green' | 'blue' | 'amber' | 'red' | 'purple' | 'slate'
 export type AccountStatus = 'active' | 'disabled' | 'unverified'
 
 export type Feature = 'dashboard' | 'members' | 'registrations' | 'giving' | 'paybill' | 'reconciliation'
-  | 'donation_types' | 'projects' | 'attendance' | 'sms' | 'branches' | 'wallet' | 'groups' | 'prayer' | 'payroll'
+  | 'donation_types' | 'projects' | 'attendance' | 'sms' | 'branches' | 'wallet' | 'groups' | 'prayer' | 'payroll' | 'billing'
 export type RoleKey = 'branch_admin' | 'treasurer' | 'secretary' | 'communications' | 'pastor' | 'team_lead' | 'viewer'
 export interface RoleAssignment {
   role: RoleKey
@@ -63,6 +63,8 @@ export interface User {
   /** The church this admin works for; null for platform admins. */
   church?: ChurchRef | null
   is_platform_admin?: boolean
+  /** Only from /auth/me in a church: its mKanisa subscription's standing (null: not billed). */
+  billing?: { status: SubscriptionStatus; owed_usd: string; closes_on: string | null } | null
 }
 
 export interface Tokens {
@@ -164,6 +166,80 @@ export interface PlatformChurch extends ChurchRef {
   admin_count: number
   member_count: number
   created_at: string
+}
+
+/** Where a church's mKanisa subscription stands (GET /platform/billing/). */
+export type SubscriptionStatus = 'active' | 'due' | 'overdue' | 'closed' | 'exempt'
+
+export interface PlatformSubscription {
+  id: number
+  name: string
+  slug: string
+  url: string
+  is_active: boolean
+  status: SubscriptionStatus
+  owed_usd: string
+  oldest_due: string | null
+  closes_on: string | null
+  started_on: string
+  paid_until: string | null
+  exempt: boolean
+  card: string
+  autopay: boolean
+  last_paid: string | null
+  last_paid_usd: string | null
+}
+
+export interface PlatformBilling {
+  prices: { monthly_usd: string; setup_usd: string; grace_days: number }
+  counts: Record<SubscriptionStatus, number>
+  owed_usd: string
+  collected_usd: string
+  results: PlatformSubscription[]
+}
+
+/** One thing a church owes mKanisa: its setup fee, or one month. */
+export interface BillingInvoice {
+  id: number
+  kind: 'setup' | 'monthly'
+  kind_label: string
+  period_start: string
+  period_end: string | null
+  amount_usd: string
+  status: 'open' | 'paid' | 'free' | 'void'
+  due_on: string
+  paid_at: string | null
+}
+
+export interface BillingPayment {
+  id: number
+  method: 'card' | 'mpesa'
+  status: 'pending' | 'paid' | 'failed'
+  amount_usd: string
+  currency: string
+  amount: string
+  receipt: string
+  detail: string
+  automatic: boolean
+  by: string | null
+  created_at: string
+  paid_at: string | null
+}
+
+/** The church's Billing page (GET /cms/billing/). */
+export interface BillingSummary {
+  status: SubscriptionStatus
+  owed_usd: string
+  oldest_due: string | null
+  closes_on: string | null
+  owed_kes: string | null
+  prices: { monthly_usd: string; setup_usd: string; local: Record<string, { monthly: string; setup: string }>; grace_days: number }
+  subscription: { started_on: string; exempt: boolean; card: string; autopay: boolean }
+  paid_until: string | null
+  next_due: string
+  open: BillingInvoice[]
+  methods: { card: boolean; mpesa: boolean }
+  currency: string
 }
 
 /** A church in the public directory on the platform's home page. */

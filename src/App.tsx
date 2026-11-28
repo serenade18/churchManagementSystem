@@ -50,6 +50,8 @@ import { branding } from './lib/theme'
 
 // Charts are heavy; keep them out of the public donation page bundle.
 const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'))
+const Billing = lazy(() => import('./pages/billing/Billing'))
+const PlatformBilling = lazy(() => import('./pages/platform/PlatformBilling'))
 const Attendance = lazy(() => import('./pages/attendance/Attendance'))
 
 /** Signed in, and (``owner``) the church owner or a platform admin, or (``feature``) a role that opens it,
@@ -86,6 +88,7 @@ function PlatformApp() {
             <Route path="/platform/churches" element={<RequireAuth owner><PlatformChurches /></RequireAuth>} />
             <Route path="/platform/registrations" element={<RequireAuth owner><PlatformRegistrations /></RequireAuth>} />
             <Route path="/platform/payments" element={<RequireAuth owner><PlatformPayments /></RequireAuth>} />
+            <Route path="/platform/billing" element={<RequireAuth owner>{lazyPage(<PlatformBilling />)}</RequireAuth>} />
             <Route path="/platform/sms" element={<RequireAuth owner><PlatformSms /></RequireAuth>} />
             <Route path="/platform/integrations" element={<RequireAuth owner><PlatformIntegrations /></RequireAuth>} />
             <Route path="/users" element={<RequireAuth owner><Users /></RequireAuth>} />
@@ -138,6 +141,7 @@ export default function App() {
             <Route path="/branches" element={<RequireAuth feature="branches"><Branches /></RequireAuth>} />
             <Route path="/projects" element={<RequireAuth feature="projects"><Projects /></RequireAuth>} />
             <Route path="/sms" element={<RequireAuth feature="sms"><Sms /></RequireAuth>} />
+            <Route path="/billing" element={<RequireAuth feature="billing">{lazyPage(<Billing />)}</RequireAuth>} />
             <Route path="/paybill" element={<RequireAuth feature="paybill"><Paybill /></RequireAuth>} />
             <Route path="/payments" element={<RequireAuth feature="wallet"><Payments /></RequireAuth>} />
             <Route path="/donation-types" element={<RequireAuth feature="donation_types"><DonationTypes /></RequireAuth>} />

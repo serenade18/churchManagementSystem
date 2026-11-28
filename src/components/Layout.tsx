@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { type LucideIcon, Boxes, Building2, Church, CreditCard, Eye, Inbox, CalendarCheck, FolderKanban, HandCoins, HandHeart, KeyRound, LayoutDashboard, LogOut, Menu, MessageSquare, Settings, ShieldCheck, Smartphone, Tags, UserPlus, UserRoundPlus, Users, Wallet, X } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { type LucideIcon, Boxes, Building2, Church, CreditCard, Eye, Inbox, CalendarCheck, FolderKanban, HandCoins, HandHeart, KeyRound, LayoutDashboard, Lock, LogOut, Menu, MessageSquare, Receipt, Settings, ShieldCheck, Smartphone, Tags, TriangleAlert, UserPlus, UserRoundPlus, Users, Wallet, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { can, isOwner, roleLabel, seesGroups } from '../lib/access'
 import { useAuth } from '../lib/auth'
@@ -32,7 +32,43 @@ const NAV: NavItem[] = [
   { to: '/branches', label: 'Branches', icon: Building2, feature: 'branches' },
   { to: '/projects', label: 'Projects', icon: FolderKanban, feature: 'projects' },
   { to: '/sms', label: 'Bulk SMS', icon: MessageSquare, feature: 'sms' },
+  { to: '/billing', label: 'Billing', icon: Receipt, feature: 'billing' },
 ]
+
+const usd = (value: string) => `USD ${Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const shortDate = (value: string | null) => (value ? new Date(value).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' }) : '')
+
+/** A warning above every page while the church's mKanisa subscription is owed. */
+function SubscriptionBanner({ user }: { user: User | null }) {
+  const billing = user?.billing
+  if (!billing || !['due', 'overdue', 'closed'].includes(billing.status)) return null
+  const payer = can(user, 'billing')
+  const text = billing.status === 'due' ? <><strong>Your mKanisa subscription is due:</strong> {usd(billing.owed_usd)}.</>
+    : billing.status === 'overdue' ? <><strong>Your mKanisa subscription is overdue:</strong> {usd(billing.owed_usd)}. Pay by {shortDate(billing.closes_on)} to keep the office open.</>
+      : <><strong>The church office is closed</strong> until the mKanisa subscription ({usd(billing.owed_usd)}) is paid.</>
+  return (
+    <div className={`mb-6 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-4 py-3 text-sm text-slate-700 ${billing.status === 'closed' ? 'border-[#F0C7BF] bg-[#FBEDEA]' : 'border-[#EADCB8] bg-[#FBF4E4]'}`}>
+      <TriangleAlert className={`h-4 w-4 shrink-0 ${billing.status === 'closed' ? 'text-[#8E2F22]' : 'text-[#8A5A00]'}`} />
+      <span className="flex-1">{text}{!payer && ' Ask the church owner or treasurer to pay.'}</span>
+      {payer && <Link to="/billing" className="font-semibold text-brand-700 hover:underline">Pay now</Link>}
+    </div>
+  )
+}
+
+/** In place of a page while the office is closed for an unpaid subscription. */
+function ClosedOffice({ payer }: { payer: boolean }) {
+  return (
+    <div className="card mx-auto mt-10 max-w-lg p-8 text-center">
+      <Lock className="mx-auto h-8 w-8 text-mk-muted" />
+      <h1 className="mt-3 font-display text-2xl font-semibold text-mk-forest">The office is closed</h1>
+      <p className="mt-2 text-[15px] text-mk-slate">
+        Your church's mKanisa subscription is unpaid. Your public page and giving still work; the office opens again as soon as it's paid.
+      </p>
+      {payer ? <Link to="/billing" className="btn-primary mt-5 inline-flex">Go to Billing</Link>
+        : <p className="mt-4 text-sm text-slate-600">Ask the church owner or treasurer to pay.</p>}
+    </div>
+  )
+}
 
 const initials = (user: User | null) =>
   ((user?.first_name?.[0] || '') + (user?.last_name?.[0] || '') || user?.username?.[0] || '?').toUpperCase()
@@ -81,11 +117,15 @@ export default function Layout() {
     }
   }, [location.pathname, user])
   const platform = branding.platform
+  // Closed for an unpaid subscription: only Billing and Settings open (platform admins still get in).
+  const closedHere = !platform && user?.billing?.status === 'closed' && !user.is_platform_admin
+    && !['/billing', '/settings'].includes(location.pathname)
   const nav: NavItem[] = [
     ...(branding.platform
       ? [{ to: '/platform', label: 'Overview', icon: LayoutDashboard }, { to: '/platform/churches', label: 'Churches', icon: Church },
           { to: '/platform/registrations', label: 'Registrations', icon: Inbox, badge: 'registrations' as const },
-          { to: '/platform/payments', label: 'Payments', icon: CreditCard }, { to: '/platform/sms', label: 'SMS', icon: MessageSquare },
+          { to: '/platform/payments', label: 'Payments', icon: CreditCard }, { to: '/platform/billing', label: 'Billing', icon: Receipt },
+          { to: '/platform/sms', label: 'SMS', icon: MessageSquare },
           { to: '/platform/integrations', label: 'Integrations', icon: KeyRound },
           { to: '/users', label: 'Platform admins', icon: ShieldCheck }]
       : [
@@ -181,7 +221,8 @@ export default function Layout() {
               </span>
             </div>
           )}
-          <Outlet />
+          {!platform && <SubscriptionBanner user={user} />}
+          {closedHere ? <ClosedOffice payer={can(user, 'billing')} /> : <Outlet />}
         </main>
       </div>
     </div>
