@@ -33,7 +33,7 @@ test('a member gives online; the M-PESA callback confirms it and admins see it',
 
   // An admin finds it in Donations.
   await login(page, ACCOUNTS.clerk)
-  await page.getByRole('link', { name: 'Donations' }).click()
+  await page.locator('aside').getByRole('link', { name: 'Giving' }).click() // opens Donations, its first tab
   await page.getByPlaceholder('Search member, phone, receipt…').fill(receipt)
   // The row with this gift's receipt (Grace's other gifts show until the search applies).
   const row = page.getByRole('row').filter({ hasText: receipt })

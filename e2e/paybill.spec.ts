@@ -4,7 +4,8 @@ import { ACCOUNTS, MEMBER, login, postC2B, smsTo, unique } from './fixtures.js'
 test.beforeEach(async ({ page }) => {
   await login(page, ACCOUNTS.clerk)
   await expect(page).toHaveURL(/\/dashboard$/)
-  await page.getByRole('link', { name: 'Paybill' }).click()
+  await page.getByRole('link', { name: 'Giving' }).click()
+  await page.getByRole('navigation', { name: 'Giving' }).getByRole('link', { name: 'Paybill' }).click()
   await expect(page.getByRole('heading', { name: 'Paybill' })).toBeVisible()
 })
 
@@ -23,7 +24,7 @@ test('create a donation type; a Paybill payment using its code is allocated auto
   const res = await postC2B(request, { transId, amount: 1200, account: `0711000001${code}`, msisdn: MEMBER.phone })
   expect((await res.json()).ResultCode).toBe(0)
 
-  await page.getByRole('link', { name: 'Paybill' }).click()
+  await page.getByRole('navigation', { name: 'Giving' }).getByRole('link', { name: 'Paybill' }).click()
   await page.locator('select').first().selectOption('allocated')
   await page.getByPlaceholder('Search ref, account, name…').fill(transId)
   const row = page.getByRole('row', { name: new RegExp(transId) })
@@ -64,7 +65,7 @@ test('unallocated Paybill money is counted in Donations and on the dashboard', a
   await expect(needs).toContainText(/from \d+ Paybill payments?/)
   await expect(needs.getByRole('link', { name: /Allocate/ })).toHaveAttribute('href', '/paybill')
 
-  await page.getByRole('link', { name: 'Donations', exact: true }).click()
+  await page.locator('aside').getByRole('link', { name: 'Giving' }).click() // opens Donations, its first tab
   await page.getByPlaceholder('Search member, phone, receipt…').fill(transId)
   const row = page.getByRole('row', { name: new RegExp(transId) })
   await expect(row).toContainText('Unallocated')

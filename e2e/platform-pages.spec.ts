@@ -79,8 +79,9 @@ async function asPlatformAdmin(page: Page) {
 test.describe('Platform registrations', () => {
   test('lists registrations with their history, and the menu shows who is waiting', async ({ page }) => {
     await asPlatformAdmin(page)
-    await expect(sidebarLinks(page).filter({ hasText: 'Registrations' })).toContainText('1')
-    await page.getByRole('link', { name: /Registrations/ }).click()
+    await expect(sidebarLinks(page).filter({ hasText: 'Churches' })).toContainText('1')
+    await sidebarLinks(page).filter({ hasText: 'Churches' }).click()
+    await page.getByRole('navigation', { name: 'Churches' }).getByRole('link', { name: /Registrations/ }).click()
     await expect(page.getByRole('heading', { name: 'Registrations', level: 1 })).toBeVisible()
     await expect(page.getByText('1 of 3')).toBeVisible()
 

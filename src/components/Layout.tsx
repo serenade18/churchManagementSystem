@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { type LucideIcon, Boxes, Building2, Church, CreditCard, Eye, Inbox, CalendarCheck, FolderKanban, HandCoins, HandHeart, KeyRound, LayoutDashboard, Lock, LogOut, Menu, MessageSquare, Receipt, Settings, ShieldCheck, Smartphone, Tags, TriangleAlert, UserPlus, UserRoundPlus, Users, Wallet, X } from 'lucide-react'
+import { type LucideIcon, Boxes, Building2, Church, CreditCard, Eye, CalendarCheck, FolderKanban, HandCoins, HandHeart, KeyRound, LayoutDashboard, Lock, LogOut, Menu, MessageSquare, Receipt, Settings, ShieldCheck, TriangleAlert, Users, Wallet, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { can, isOwner, roleLabel, seesGroups } from '../lib/access'
 import { useAuth } from '../lib/auth'
@@ -8,32 +8,94 @@ import Logo from './Logo'
 import { branding } from '../lib/theme'
 import type { Feature, Page, PaybillPayment, PrayerRequest, Registration, User } from '../types'
 
-interface NavItem {
+type BadgeKey = 'unallocated' | 'registrations' | 'prayer'
+type Show = (user: User | null) => boolean
+
+/** One page; several together make a combined menu item with tabs across the top. */
+interface NavTab {
   to: string
   label: string
-  icon: LucideIcon
-  badge?: 'unallocated' | 'registrations' | 'prayer'
-  feature?: Feature
+  badge?: BadgeKey
+  show?: Show
 }
 
-// The church's work; each shows to the roles that open it (the owner sees all of it).
-const NAV: NavItem[] = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, feature: 'dashboard' },
-  { to: '/members', label: 'Members', icon: Users, feature: 'members' },
-  { to: '/visitors', label: 'Visitors', icon: UserRoundPlus, feature: 'members' },
-  { to: '/registrations', label: 'Registrations', icon: UserPlus, badge: 'registrations', feature: 'registrations' },
-  { to: '/donations', label: 'Donations', icon: HandCoins, feature: 'giving' },
-  { to: '/paybill', label: 'Paybill', icon: Smartphone, badge: 'unallocated', feature: 'paybill' },
-  { to: '/payments', label: 'Payments', icon: Wallet, feature: 'wallet' },
-  { to: '/donation-types', label: 'Donation types', icon: Tags, feature: 'donation_types' },
-  { to: '/attendance', label: 'Attendance', icon: CalendarCheck, feature: 'attendance' },
-  { to: '/groups', label: 'Departments & groups', icon: Boxes, feature: 'groups' },
-  { to: '/prayer-requests', label: 'Prayer requests', icon: HandHeart, badge: 'prayer', feature: 'prayer' },
-  { to: '/branches', label: 'Branches', icon: Building2, feature: 'branches' },
-  { to: '/projects', label: 'Projects', icon: FolderKanban, feature: 'projects' },
-  { to: '/sms', label: 'Bulk SMS', icon: MessageSquare, feature: 'sms' },
-  { to: '/billing', label: 'Billing', icon: Receipt, feature: 'billing' },
+interface NavItem {
+  label: string
+  icon: LucideIcon
+  /** A single page, or the combined pages (the item opens the first one this account sees). */
+  tabs: NavTab[]
+  end?: boolean
+}
+
+interface NavGroup {
+  heading?: string
+  items: NavItem[]
+}
+
+const feature = (f: Feature): Show => (user) => can(user, f)
+const page = (to: string, label: string, icon: LucideIcon, show?: Show, badge?: BadgeKey): NavItem => ({ label, icon, tabs: [{ to, label, show, badge }] })
+
+const BADGE_TITLES: Record<BadgeKey, string> = {
+  unallocated: 'Payments to allocate', registrations: 'Sign-ups to review', prayer: 'New prayer requests',
+}
+
+// The church office, grouped by what the pages are about; each shows to the roles that open it
+// (the owner sees all of it). Pages about the same thing share one item, with tabs.
+const CHURCH_NAV: NavGroup[] = [
+  { items: [page('/dashboard', 'Dashboard', LayoutDashboard, feature('dashboard'))] },
+  { heading: 'People', items: [
+    { label: 'Members', icon: Users, tabs: [
+      { to: '/members', label: 'Members', show: feature('members') },
+      { to: '/visitors', label: 'Visitors', show: feature('members') },
+      { to: '/registrations', label: 'Registrations', show: feature('registrations'), badge: 'registrations' },
+    ] },
+    page('/groups', 'Departments & groups', Boxes, seesGroups),
+  ] },
+  { heading: 'Church life', items: [
+    page('/attendance', 'Attendance', CalendarCheck, feature('attendance')),
+    page('/prayer-requests', 'Prayer requests', HandHeart, feature('prayer'), 'prayer'),
+    page('/sms', 'Bulk SMS', MessageSquare, feature('sms')),
+  ] },
+  { heading: 'Money', items: [
+    { label: 'Giving', icon: HandCoins, tabs: [
+      { to: '/donations', label: 'Donations', show: feature('giving') },
+      { to: '/paybill', label: 'Paybill', show: feature('paybill'), badge: 'unallocated' },
+      { to: '/donation-types', label: 'Donation types', show: feature('donation_types') },
+    ] },
+    page('/projects', 'Projects', FolderKanban, feature('projects')),
+    page('/payments', 'Wallet', Wallet, feature('wallet')),
+  ] },
+  { heading: 'Administration', items: [
+    page('/branches', 'Branches', Building2, feature('branches')),
+    page('/users', 'Staff & roles', ShieldCheck, isOwner),
+    page('/billing', 'Billing', Receipt, feature('billing')),
+    page('/settings', 'Settings', Settings),
+  ] },
 ]
+
+// mkanisa.com's platform admin.
+const PLATFORM_NAV: NavGroup[] = [
+  { items: [{ ...page('/platform', 'Overview', LayoutDashboard), end: true }] },
+  { heading: 'Churches', items: [
+    { label: 'Churches', icon: Church, tabs: [
+      { to: '/platform/churches', label: 'Churches' },
+      { to: '/platform/registrations', label: 'Registrations', badge: 'registrations' },
+    ] },
+  ] },
+  { heading: 'Money', items: [
+    page('/platform/payments', 'Payments', CreditCard),
+    page('/platform/billing', 'Billing', Receipt),
+  ] },
+  { heading: 'Platform', items: [
+    page('/platform/sms', 'SMS', MessageSquare),
+    page('/platform/integrations', 'Integrations', KeyRound),
+    page('/users', 'Platform admins', ShieldCheck),
+    page('/settings', 'Settings', Settings),
+  ] },
+]
+
+/** On ``to``, or a page under it (e.g. /members/12). */
+const onPage = (pathname: string, to: string, end = false) => pathname === to || (!end && pathname.startsWith(`${to}/`))
 
 const usd = (value: string) => `USD ${Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const shortDate = (value: string | null) => (value ? new Date(value).toLocaleDateString('en-KE', { day: 'numeric', month: 'short' }) : '')
@@ -120,20 +182,13 @@ export default function Layout() {
   // Closed for an unpaid subscription: only Billing and Settings open (platform admins still get in).
   const closedHere = !platform && user?.billing?.status === 'closed' && !user.is_platform_admin
     && !['/billing', '/settings'].includes(location.pathname)
-  const nav: NavItem[] = [
-    ...(branding.platform
-      ? [{ to: '/platform', label: 'Overview', icon: LayoutDashboard }, { to: '/platform/churches', label: 'Churches', icon: Church },
-          { to: '/platform/registrations', label: 'Registrations', icon: Inbox, badge: 'registrations' as const },
-          { to: '/platform/payments', label: 'Payments', icon: CreditCard }, { to: '/platform/billing', label: 'Billing', icon: Receipt },
-          { to: '/platform/sms', label: 'SMS', icon: MessageSquare },
-          { to: '/platform/integrations', label: 'Integrations', icon: KeyRound },
-          { to: '/users', label: 'Platform admins', icon: ShieldCheck }]
-      : [
-          ...NAV.filter((item) => !item.feature || (item.feature === 'groups' ? seesGroups(user) : can(user, item.feature))),
-          ...(isOwner(user) ? [{ to: '/users', label: 'Staff & roles', icon: ShieldCheck }] : []),
-        ]),
-    { to: '/settings', label: 'Settings', icon: Settings },
-  ]
+  // The menu for this account: tabs it can't open are dropped, then items and groups left empty.
+  const groups = (platform ? PLATFORM_NAV : CHURCH_NAV)
+    .map((g) => ({ ...g, items: g.items.map((i) => ({ ...i, tabs: i.tabs.filter((t) => !t.show || t.show(user)) })).filter((i) => i.tabs.length) }))
+    .filter((g) => g.items.length)
+  const isActive = (item: NavItem) => item.tabs.some((t) => onPage(location.pathname, t.to, item.end))
+  const current = groups.flatMap((g) => g.items).find(isActive)
+  const badgeCount = (tabs: NavTab[]) => tabs.reduce((n, t) => n + (t.badge ? counts[t.badge] : 0), 0)
 
   const sidebar = (
     <div className={`flex h-full flex-col ${platform ? 'bg-mk-midnight text-mk-ivory/75' : 'bg-sidebar text-brand-100'}`}>
@@ -152,25 +207,35 @@ export default function Layout() {
           </div>
         </div>
       )}
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3.5">
-        {nav.map(({ to, label, icon: Icon, badge }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={to === '/platform'}
-            onClick={() => setOpen(false)}
-            className={({ isActive }) =>
-              `flex min-h-10 items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] font-medium transition ${isActive
-                ? (platform ? 'bg-mk-mint/15 font-semibold text-white [&>svg]:text-mk-mint' : 'bg-primary font-semibold text-on-primary')
-                : 'text-white/75 hover:bg-white/10 hover:text-white'}`
-            }
-          >
-            <Icon className="h-[18px] w-[18px]" /> {label}
-            {badge && counts[badge] > 0 && (
-              <span className={`ml-auto min-w-[22px] rounded-full px-[7px] text-center text-xs font-bold leading-[22px] ${platform ? 'bg-mk-gold text-mk-forest' : 'bg-white text-sidebar'}`}
-                title={platform ? 'Churches waiting on their owner' : badge === 'unallocated' ? 'Payments to allocate' : badge === 'prayer' ? 'New prayer requests' : 'Sign-ups to review'}>{counts[badge]}</span>
-            )}
-          </NavLink>
+      <nav className="flex-1 overflow-y-auto px-3.5 pb-3">
+        {groups.map((group, gi) => (
+          <div key={group.heading || gi} className={gi ? 'mt-5' : ''}>
+            {group.heading && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/45">{group.heading}</p>}
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const { label, icon: Icon, tabs } = item
+                const active = isActive(item)
+                const count = badgeCount(tabs)
+                return (
+                  <Link
+                    key={label}
+                    to={tabs[0].to}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex min-h-10 items-center gap-3 rounded-[10px] px-3 py-2 text-[15px] font-medium transition ${active
+                      ? (platform ? 'bg-mk-mint/15 font-semibold text-white [&>svg]:text-mk-mint' : 'bg-primary font-semibold text-on-primary')
+                      : 'text-white/75 hover:bg-white/10 hover:text-white'}`}
+                  >
+                    <Icon className="h-[18px] w-[18px]" />{label}
+                    {count > 0 && (
+                      <span className={`ml-auto min-w-[22px] rounded-full px-[7px] text-center text-xs font-bold leading-[22px] ${platform ? 'bg-mk-gold text-mk-forest' : 'bg-white text-sidebar'}`}
+                        title={platform ? 'Churches waiting on their owner' : tabs.filter((t) => t.badge && counts[t.badge]).map((t) => BADGE_TITLES[t.badge!]).join(', ')}>{count}</span>
+                    )}
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
         ))}
       </nav>
       <div className="mx-3.5 flex items-center gap-3 border-t border-white/15 px-1.5 py-4">
@@ -222,6 +287,18 @@ export default function Layout() {
             </div>
           )}
           {!platform && <SubscriptionBanner user={user} />}
+          {!closedHere && current && current.tabs.length > 1 && (
+            <nav aria-label={current.label} className="mb-6 flex gap-1 overflow-x-auto border-b border-mk-border">
+              {current.tabs.map((t) => (
+                <NavLink key={t.to} to={t.to}
+                  className={({ isActive }) => `-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition ${isActive || onPage(location.pathname, t.to)
+                    ? 'border-brand-600 text-mk-forest' : 'border-transparent text-mk-muted hover:text-mk-forest'}`}>
+                  {t.label}
+                  {t.badge && counts[t.badge] > 0 && <span className="min-w-[20px] rounded-full bg-brand-50 px-1.5 text-center text-xs font-bold leading-5 text-brand-700">{counts[t.badge]}</span>}
+                </NavLink>
+              ))}
+            </nav>
+          )}
           {closedHere ? <ClosedOffice payer={can(user, 'billing')} /> : <Outlet />}
         </main>
       </div>

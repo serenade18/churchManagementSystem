@@ -28,7 +28,7 @@ test('a giver abroad pays with PayPal; the gift is confirmed and admins see it i
   expect(emails.at(-1).body).toContain('with gratitude we acknowledge your')
 
   await login(page, ACCOUNTS.clerk)
-  await page.getByRole('link', { name: 'Donations', exact: true }).click()
+  await page.locator('aside').getByRole('link', { name: 'Giving' }).click() // opens Donations, its first tab
   await page.locator('select').filter({ hasText: 'All channels' }).selectOption('paypal')
   const row = page.getByRole('row', { name: new RegExp(MEMBER.name) }).first()
   await expect(row).toContainText('PayPal')

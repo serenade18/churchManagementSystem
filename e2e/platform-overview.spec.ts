@@ -61,7 +61,7 @@ test.describe('Platform overview', () => {
   test('headline numbers, charts and the platform menu', async ({ page }) => {
     await asPlatformAdmin(page)
     await expect(page.getByRole('heading', { name: 'Platform overview' })).toBeVisible()
-    await expect(sidebarLinks(page)).toHaveText(['Overview', 'Churches', 'Registrations', 'Payments', 'SMS', 'Platform admins', 'Settings'])
+    await expect(sidebarLinks(page)).toHaveText(['Overview', /^\s*Churches\d*$/, 'Payments', 'Billing', 'SMS', 'Integrations', 'Platform admins', 'Settings'])
     await expect(page.getByRole('img', { name: 'mKanisa' }).first()).toBeVisible()
 
     await expect(page.getByText('Churches live')).toBeVisible()

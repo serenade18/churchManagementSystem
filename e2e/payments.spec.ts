@@ -19,8 +19,8 @@ test('gifts fill the wallet and the treasurer withdraws with a code', async ({ p
 
   await login(page, ACCOUNTS.super)
   await expect(page).toHaveURL(/\/dashboard$/)
-  await page.getByRole('link', { name: 'Payments' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Payments' })).toBeVisible()
+  await page.getByRole('link', { name: 'Wallet' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Wallet' })).toBeVisible()
   await expect(page.getByText('Wallet balance')).toBeVisible()
   await expect(page.getByRole('cell', { name: 'Paid to merchant code · GRACE NJERI' }).first()).toBeVisible()
   await expect(page.getByRole('region', { name: 'Loans and credit' })).toContainText('Coming soon')

@@ -100,7 +100,7 @@ export default function Payments() {
 
   return (
     <>
-      <PageHeader title="Payments" subtitle="Your church’s mKanisa wallet: gifts paid to mKanisa’s SasaPay account, and withdrawals to M-PESA."
+      <PageHeader title="Wallet" subtitle="Your church’s mKanisa wallet: gifts paid to mKanisa’s SasaPay account, and withdrawals to M-PESA."
         actions={can('wallet', true) && <button className="btn-primary" disabled={!canWithdraw} onClick={() => setWithdrawing(true)}><ArrowUpFromLine className="h-4 w-4" /> Withdraw</button>} />
       <Alert>{wallet.error?.message}</Alert>
       <Alert tone="green">{notice}</Alert>

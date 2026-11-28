@@ -24,8 +24,8 @@ test.describe('Sign in', () => {
     await expect(page).toHaveURL(/\/dashboard$/)
     await expect(page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening)/ })).toBeVisible()
     await expect(sidebarLinks(page)).toHaveText(
-      ['Dashboard', 'Members', 'Visitors', /^\s*Registrations\d*$/, 'Donations', 'Paybill', 'Payments', 'Donation types', 'Attendance',
-        'Departments & groups', /^\s*Prayer requests\d*$/, 'Branches', 'Projects', 'Bulk SMS', 'Settings'],
+      ['Dashboard', /^\s*Members\d*$/, 'Departments & groups', 'Attendance', /^\s*Prayer requests\d*$/, 'Bulk SMS',
+        /^\s*Giving\d*$/, 'Projects', 'Wallet', 'Branches', 'Billing', 'Settings'],
     )
     await page.getByRole('button', { name: 'Sign out' }).click()
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
@@ -34,10 +34,15 @@ test.describe('Sign in', () => {
   test('the church owner sees every page, plus staff and the system overview', async ({ page }) => {
     await login(page, ACCOUNTS.super)
     await expect(page).toHaveURL(/\/dashboard$/)
-    await expect(sidebarLinks(page)).toHaveText(['Dashboard', 'Members', 'Visitors', /^\s*Registrations\d*$/, 'Donations', 'Paybill', 'Payments',
-      'Donation types', 'Attendance', 'Departments & groups', /^\s*Prayer requests\d*$/, 'Branches', 'Projects', 'Bulk SMS', 'Staff & roles', 'System', 'Settings'])
-    await page.getByRole('link', { name: 'System' }).click()
-    await expect(page.getByRole('heading', { name: 'System overview' })).toBeVisible()
+    await expect(sidebarLinks(page)).toHaveText(['Dashboard', /^\s*Members\d*$/, 'Departments & groups', 'Attendance', /^\s*Prayer requests\d*$/,
+      'Bulk SMS', /^\s*Giving\d*$/, 'Projects', 'Wallet', 'Branches', 'Staff & roles', 'Billing', 'Settings'])
+    // Pages about the same thing share one menu item, with tabs
+    await sidebarLinks(page).filter({ hasText: 'Members' }).click()
+    const tabs = page.getByRole('navigation', { name: 'Members' })
+    await expect(tabs.getByRole('link')).toHaveText(['Members', 'Visitors', /^Registrations\d*$/])
+    await tabs.getByRole('link', { name: 'Visitors' }).click()
+    await expect(page).toHaveURL(/\/visitors$/)
+    await expect(sidebarLinks(page).filter({ hasText: 'Members' })).toHaveAttribute('aria-current', 'page')
   })
 
   test('a signed-out visitor is sent to sign in, then back to the page they wanted', async ({ page }) => {

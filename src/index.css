@@ -104,8 +104,55 @@ html:has(.mk-landing) {
   scroll-padding-top: 84px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.mk-landing) {
+  html:has(.mk-landing),
+  html:has(.mk-church-home) {
     scroll-behavior: smooth;
+  }
+  /* Ken Burns: the hero photograph fades in, then slowly zooms and drifts, back and forth, for as long as it's on screen */
+  .mk-kenburns {
+    transform-origin: var(--kb-origin, 60% 40%);
+    will-change: transform;
+    animation: mk-fade 1.6s ease-out both, mk-kenburns 26s ease-in-out infinite alternate;
+  }
+  /* The header slides down as the page opens */
+  .mk-drop {
+    animation: mk-drop 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms) both;
+  }
+  /* A headline's words rise out of a blur, one after another (<Words>) */
+  .mk-word {
+    display: inline-block;
+    animation: mk-word 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--delay, 0ms) + var(--i, 0) * 70ms) both;
+  }
+  /* Small things that pop in with a little overshoot */
+  .mk-pop {
+    animation: mk-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0ms) both;
+  }
+  /* Rises in, then floats gently */
+  .mk-float {
+    animation: mk-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms) both,
+      mk-float 6s ease-in-out calc(var(--delay, 0ms) + 0.9s) infinite;
+  }
+  /* A light sweeps across the main button once it has arrived */
+  .mk-shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .mk-shine::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+    transform: translateX(-120%);
+    animation: mk-shine 1.4s ease-in-out calc(var(--delay, 0ms) + 0.8s) 1 both;
+    pointer-events: none;
+  }
+  [data-reveal]:not([data-shown]) .mk-shine::after {
+    animation: none; /* waits for its section to appear */
+  }
+  .mk-shine:hover::after {
+    animation: mk-shine 0.9s ease-in-out 0s 1 both;
   }
   .mk-rise {
     animation: mk-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms) both;
@@ -122,11 +169,35 @@ html:has(.mk-landing) {
     opacity: 0;
     transform: translateY(28px);
     transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms),
-      transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms), translate 0.3s ease, box-shadow 0.3s ease,
-      border-color 0.3s ease;
+      transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms), filter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay, 0ms),
+      translate 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  /* Variants: data-reveal="left" | "right" (slide in from that side), "zoom" (grow in), "blur" (come into focus) */
+  [data-reveal='left'] {
+    transform: translateX(-48px);
+  }
+  [data-reveal='right'] {
+    transform: translateX(48px);
+  }
+  [data-reveal='zoom'] {
+    transform: translateY(24px) scale(0.92);
+  }
+  [data-reveal='blur'] {
+    transform: translateY(16px);
+    filter: blur(12px);
   }
   [data-reveal][data-shown] {
     opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  /* A progress bar inside a revealed card fills up once it's in view */
+  [data-reveal] .mk-fill {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--delay, 0ms) + 0.35s);
+  }
+  [data-reveal][data-shown] .mk-fill {
     transform: none;
   }
   /* Payment partners: two copies of the logos slide left by one copy's width, then repeat. */
@@ -151,6 +222,35 @@ html:has(.mk-landing) {
 /* Without motion the logos simply sit in a row (wrapping on small screens). */
 .mk-marquee-copy {
   display: none;
+}
+@keyframes mk-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mk-kenburns {
+  0% { transform: scale(1.04) translate3d(0, 0, 0); }
+  50% { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+  100% { transform: scale(1.18) translate3d(1.5%, -2%, 0); }
+}
+@keyframes mk-drop {
+  from { opacity: 0; transform: translateY(-100%); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mk-word {
+  from { opacity: 0; transform: translateY(0.45em) rotate(2deg); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes mk-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mk-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes mk-shine {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
 }
 @keyframes mk-marquee {
   to { transform: translateX(-50%); }
